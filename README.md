@@ -10,6 +10,9 @@ FortiCrypt is a cybersecurity themed encryption and decryption application devel
 
 The application demonstrates confidentiality logic through Caesar Cipher encryption and decryption.
 
+## Live Application
+https://forticrypt-4i4c3xnvupcnd3xlrq9dum.streamlit.app/
+
 ## Features
 
 - Encrypt text
