@@ -4,7 +4,7 @@
 
 ## Project Overview
 
-FortiCrypt is a hands-on cryptography platform built with Streamlit. It
+FortiCrypt is an hands-on cryptography platform built with Streamlit. It
 demonstrates modern authenticated encryption, classical cryptography and
 why it's insecure today, cryptographic hashing, and data encoding — with
 clear, accurate distinctions between each. Previously a Caesar-cipher
@@ -14,7 +14,6 @@ and is explicit throughout about what each technique actually does and
 doesn't provide.
 
 **Live application:** https://forticrypt-4i4c3xnvupcnd3xlrq9dum.streamlit.app/
-*(Carried over from the previous version of this project. I was unable to independently verify this URL is still live — Streamlit Community Cloud apps aren't publicly indexed. Please confirm it still resolves before publishing.)*
 
 ## Key Features
 
