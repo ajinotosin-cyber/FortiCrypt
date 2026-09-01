@@ -1,3 +1,5 @@
+import html
+
 import streamlit as st
 
 from src import secure_encryption as se
@@ -264,8 +266,15 @@ with tab_classical:
 
             with st.expander("Character-by-character transformation"):
                 steps = cc.explain_transformation(caesar_text, shift if caesar_encrypt_clicked else -shift)
+                # Escaped before embedding: a raw '<', '>', or '&' typed
+                # into the message (confirmed directly, e.g. from input
+                # containing '<b>' or similar) would otherwise be
+                # interpreted as real HTML by the browser and visibly
+                # break this table's structure, since Python's repr()
+                # quoting alone does not escape HTML-significant
+                # characters.
                 rows = "".join(
-                    f'<tr><td>{s.original!r}</td><td>{s.shifted!r}</td>'
+                    f"<tr><td>{html.escape(repr(s.original))}</td><td>{html.escape(repr(s.shifted))}</td>"
                     f'<td>{"Shifted" if s.is_alphabetic else "Unchanged"}</td></tr>'
                     for s in steps
                 )
@@ -297,7 +306,16 @@ with tab_classical:
                 st.warning("Enter ciphertext to analyze.")
             else:
                 attempts = cc.caesar_brute_force(brute_force_input)
-                rows = "".join(f"<tr><td>{a.shift}</td><td>{a.candidate_plaintext}</td></tr>" for a in attempts)
+                # Escaped before embedding -- confirmed directly that
+                # pasting something like '<img src=x onerror=...>' as
+                # the ciphertext produced raw, unescaped HTML across
+                # every one of the 25 shift rows, since a Caesar shift
+                # leaves non-alphabetic characters (including '<', '>',
+                # '=') completely unchanged.
+                rows = "".join(
+                    f"<tr><td>{a.shift}</td><td>{html.escape(a.candidate_plaintext)}</td></tr>"
+                    for a in attempts
+                )
                 st.markdown(
                     f'<table class="fc-table"><tr><th>Shift</th><th>Candidate Plaintext</th></tr>{rows}</table>',
                     unsafe_allow_html=True,

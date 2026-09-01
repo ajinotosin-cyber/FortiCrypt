@@ -165,18 +165,39 @@ streamlit run app.py
 python -m unittest discover -s tests -v
 ```
 
-The suite (46 tests) covers: encryption produces ciphertext that differs
-from and never equals the plaintext; re-encrypting the same plaintext
-produces different ciphertext each time (proper IV usage); the correct
-key decrypts successfully; a wrong key, tampered ciphertext, and
-malformed input all fail safely with indistinguishable error messages;
-Unicode round-trips correctly; Caesar encryption/decryption across all
-25 shifts; the brute-force demonstration returns all 25 candidates
-including the correct one; SHA-256/SHA-512 produce correct-length,
-deterministic, hex-encoded output including a known test vector;
-identical vs. modified messages are correctly distinguished; Base64
-round-trips correctly including Unicode; and invalid Base64 input is
-rejected safely rather than crashing.
+**50 tests, all passing.** The suite covers: encryption produces
+ciphertext that differs from and never equals the plaintext;
+re-encrypting the same plaintext produces different ciphertext each
+time (proper IV usage); the correct key decrypts successfully; a wrong
+key, tampered ciphertext, and malformed input all fail safely with
+indistinguishable error messages; Unicode round-trips correctly; Caesar
+encryption/decryption across all 25 shifts; the brute-force
+demonstration returns all 25 candidates including the correct one;
+SHA-256/SHA-512 produce correct-length, deterministic, hex-encoded
+output including a known test vector; identical vs. modified messages
+are correctly distinguished; Base64 round-trips correctly including
+Unicode; invalid Base64 input is rejected safely rather than crashing;
+and (new in this pass) `tests/test_app_rendering.py`, which drives
+`app.py` itself via Streamlit's `AppTest` rather than only the `src/`
+modules in isolation.
+
+### A real HTML-injection bug found and fixed during audit
+
+Direct testing found that the Classical Cipher Lab's
+character-by-character transformation table and its brute-force
+attack-simulation table both embedded user-supplied text directly into
+HTML via `st.markdown(..., unsafe_allow_html=True)`, with no escaping.
+Because a Caesar shift only transforms alphabetic characters and
+leaves everything else — including `<`, `>`, and `&` — completely
+unchanged, pasting something like `<img src=x onerror=alert(1)>` into
+either field produced raw, unescaped HTML in every resulting row.
+Confirmed directly (not assumed): every one of the 25 brute-force rows
+contained an intact, unescaped tag, since only the *letters* inside the
+payload get shifted per row, not the surrounding symbols. Fixed by
+HTML-escaping both tables' user-derived content before embedding it —
+verified via a live browser screenshot that the payload now renders as
+inert, readable text with the table structure intact, and that
+ordinary input is unaffected.
 
 ## Security Disclaimer
 
